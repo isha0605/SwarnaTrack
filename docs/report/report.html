@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SwarnaTrack – Project Report</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     FRONT MATTER (rendered separately, numbered in lower-case roman)
+     ===================================================================== -->
+<div id="front">
+
+<section class="title-page">
+  <div class="t-main">SwarnaTrack</div>
+  <div class="t-sub">A CRM and Inventory Management System for Indian Gold Jewellery Shops</div>
+  <p class="t-gap">Submitted in partial fulfillment of the requirements<br>of the degree of</p>
+  <p class="t-degree">{{DEGREE}}</p>
+  <p>By</p>
+  <p class="t-name">{{STUDENT_NAME}} &nbsp; {{STUDENT_ID}}</p>
+  <p class="t-gap">Mentor(s)</p>
+  <p class="t-name">{{MENTOR}}</p>
+  <div class="t-logo">[College logo]</div>
+  <p class="t-college">{{COLLEGE}}</p>
+  <p class="t-college">{{UNIVERSITY}}</p>
+  <p class="t-college">{{ACADEMIC_YEAR}}</p>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">CERTIFICATE</h1>
+  <p>This is to certify that the OJT project entitled <b>SwarnaTrack: A CRM and Inventory Management
+  System for Indian Gold Jewellery Shops</b> is a bonafide work of <b>{{STUDENT_NAME}}</b>
+  (SAP ID: {{STUDENT_ID}}) submitted to the {{UNIVERSITY}} in partial fulfillment of the requirement
+  for the award of the degree of {{DEGREE}}.</p>
+  <div class="sign-grid">
+    <div><div class="sign-line"></div>Internal Mentor<br>{{MENTOR}}</div>
+    <div><div class="sign-line"></div>Head of Department<br>[Name]</div>
+    <div><div class="sign-line"></div>Principal<br>{{PRINCIPAL}}</div>
+  </div>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">OJT Project Report</h1>
+  <p>This OJT project report entitled <b>SwarnaTrack: A CRM and Inventory Management System for
+  Indian Gold Jewellery Shops</b> by <b>{{STUDENT_NAME}}</b> (SAP ID: {{STUDENT_ID}}) is approved for
+  the degree of {{DEGREE}}.</p>
+  <p class="mt-big"><b>Examiners</b></p>
+  <p>1. ------------------------------------</p>
+  <p>2. ------------------------------------</p>
+  <p class="mt-big">Date:</p>
+  <p>Place: {{PLACE}}</p>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">Declaration</h1>
+  <p>I declare that this written submission represents my ideas in my own words and where others’
+  ideas or words have been included, I have adequately cited and referenced the original sources. I
+  also declare that I have adhered to all principles of academic honesty and integrity and have not
+  misrepresented or fabricated or falsified any idea/data/fact/source in my submission. I understand
+  that any violation of the above will be cause for disciplinary action by the Institute and can also
+  evoke penal action from the sources which have thus not been properly cited or from whom proper
+  permission has not been taken when needed.</p>
+  <p class="mt-big">{{STUDENT_NAME}} &nbsp; {{STUDENT_ID}}</p>
+  <p>Date:</p>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">Abstract</h1>
+  <p>Most small gold jewellery shops in India keep their records in paper registers, a few
+  spreadsheets and a general accounting package. None of these tools understand how a jewellery shop
+  works. The price of an ornament changes every day with the gold rate, and is made of the gold value,
+  a making charge that may be per gram, a percentage or a fixed amount, and the value of any stones.
+  Every hallmarked piece carries a six-digit HUID. Pieces go out to customers “on approval”, raw gold
+  is issued to karigars (artisans) and comes back as finished ornaments with some wastage, customers
+  exchange old gold, and many shops also lend money against pledged gold (girvi). When these facts are
+  kept in separate books, the owner cannot answer simple questions such as “how much fine gold does
+  each karigar still owe me?” or “which loans have unpaid interest for more than a month?”.</p>
+  <p>SwarnaTrack is a full-stack web application that brings these records into one system. It is
+  built with Next.js 16 (App Router) and React 19 for the interface and the API layer, Bootstrap 5 and
+  Recharts for the screens, Knex.js on a MySQL/MariaDB database for storage, Zod for validating every
+  request, and bcrypt with JSON Web Tokens (signed and verified with <i>jose</i>) for authentication.
+  Each shop’s data is isolated: every query is scoped to the logged-in shop, and a record of another
+  shop is answered with “not found”.</p>
+  <p>The system covers daily gold rates, an ornament inventory with a purity-by-category matrix and
+  live prices, bullion lots sold by the gram with supplier payments, customers (storing only the last
+  four digits of an Aadhaar number), approval memos, a point-of-sale screen with old-gold exchange,
+  GST tax invoices with gap-free numbering per payment mode and financial year, karigar job work with
+  a fine-gold ledger, girvi loans with daily simple interest and an LTV limit, a dashboard and Excel
+  reports. Money-critical operations run inside database transactions with row locks, so a refused
+  request leaves no partial rows behind. The pricing, tax, invoice-number and interest rules are pure
+  functions covered by 40 unit tests, and a separate suite of 20 API integration tests runs against
+  its own test database. All 60 tests pass.</p>
+  <p><b>Keywords:</b> jewellery CRM, gold inventory, GST invoice, HUID, karigar job work, girvi,
+  Next.js, MySQL.</p>
+</section>
+
+<section class="fm toc">
+  <h1 class="fm-title">Table of Contents</h1>
+  <table class="toc-table">
+    <thead><tr><th class="c-no">Chapter No.</th><th>Description</th><th class="c-pg">Page No.</th></tr></thead>
+    <tbody id="toc-body"></tbody>
+  </table>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">List of Figures</h1>
+  <table class="toc-table">
+    <thead><tr><th class="c-no">Fig. No.</th><th>Figure Caption</th><th class="c-pg">Page No.</th></tr></thead>
+    <tbody id="lof-body"></tbody>
+  </table>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">List of Tables</h1>
+  <table class="toc-table">
+    <thead><tr><th class="c-no">Table No.</th><th>Table Title</th><th class="c-pg">Page No.</th></tr></thead>
+    <tbody id="lot-body"></tbody>
+  </table>
+</section>
+
+<section class="fm">
+  <h1 class="fm-title">List of Abbreviations</h1>
+  <table class="abbr">
+    <thead><tr><th>Abbreviation</th><th>Expanded form</th></tr></thead>
+    <tbody>
+      <tr><td>API</td><td>Application Programming Interface</td></tr>
+      <tr><td>BIS</td><td>Bureau of Indian Standards</td></tr>
+      <tr><td>CGST / SGST / IGST</td><td>Central / State / Integrated Goods and Services Tax</td></tr>
+      <tr><td>CRM</td><td>Customer Relationship Management</td></tr>
+      <tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+      <tr><td>ER</td><td>Entity Relationship</td></tr>
+      <tr><td>ERP</td><td>Enterprise Resource Planning</td></tr>
+      <tr><td>FY</td><td>Financial Year (1 April – 31 March)</td></tr>
+      <tr><td>GST</td><td>Goods and Services Tax</td></tr>
+      <tr><td>GSTIN</td><td>GST Identification Number</td></tr>
+      <tr><td>HSN</td><td>Harmonized System of Nomenclature</td></tr>
+      <tr><td>HUID</td><td>Hallmark Unique Identification (six-digit code)</td></tr>
+      <tr><td>INR</td><td>Indian Rupee</td></tr>
+      <tr><td>JSON</td><td>JavaScript Object Notation</td></tr>
+      <tr><td>JWT</td><td>JSON Web Token</td></tr>
+      <tr><td>K (22K, 18K …)</td><td>Karat, the purity of gold in parts of 24</td></tr>
+      <tr><td>KYC</td><td>Know Your Customer</td></tr>
+      <tr><td>LTV</td><td>Loan-to-Value ratio</td></tr>
+      <tr><td>NBFC</td><td>Non-Banking Financial Company</td></tr>
+      <tr><td>OJT</td><td>On Job Training</td></tr>
+      <tr><td>OWASP</td><td>Open Worldwide Application Security Project</td></tr>
+      <tr><td>PAN</td><td>Permanent Account Number</td></tr>
+      <tr><td>POS</td><td>Point of Sale</td></tr>
+      <tr><td>RBI</td><td>Reserve Bank of India</td></tr>
+      <tr><td>REST</td><td>Representational State Transfer</td></tr>
+      <tr><td>SQL</td><td>Structured Query Language</td></tr>
+      <tr><td>UI</td><td>User Interface</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div>
+
+<!-- =====================================================================
+     BODY (rendered separately, numbered 1, 2, 3 …)
+     ===================================================================== -->
+<div id="body">
+
+<!-- ============================ CHAPTER 1 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="1." data-title="INTRODUCTION"><span class="chap-no">CHAPTER 1</span><br>INTRODUCTION</h1>
+
+<h2 data-toc="1.1">1.1 Background of OJT</h2>
+<p>India is one of the largest consumers of gold in the world, and most of that gold is bought as
+jewellery from small family-run shops. A typical shop in a market such as Mumbai’s Zaveri Bazaar sells
+ready ornaments from its showcase, buys raw gold (bullion) from a supplier, gives part of it to
+karigars (artisans) to make new pieces, takes old gold back in exchange, and in many cases also lends
+money to customers against pledged ornaments (girvi). Every one of these activities is measured in
+grams of gold of a given purity and in rupees at the day’s rate.</p>
+<p>In spite of this, the records of most shops are kept in several places: a stock register, a
+karigar book, a girvi book, an approval (memo) book, and a billing or accounting package for tax
+invoices. The same ornament is written down more than once, and the books often disagree. Simple
+questions such as “Which pieces are out on approval with customers right now?”, “How much fine gold
+does each karigar still owe?” or “Which loans have not paid interest for more than a month?” take time
+to answer and are often answered wrongly.</p>
+<p>SwarnaTrack (from <i>swarna</i>, Sanskrit for gold) was built as the OJT project to address this
+problem. It is a web application for a single shop owner or a small team, and it keeps stock,
+customers, sales, karigar work and girvi loans in one database, so that each fact is recorded once and
+every screen is computed from it.</p>
+
+<h2 data-toc="1.2">1.2 Objectives of OJT</h2>
+<ol>
+  <li>To study the daily process of a gold jewellery shop (rates, purity, making charges, hallmarking,
+  GST, approval memos, job work and girvi) and turn it into a precise data model and set of
+  business rules.</li>
+  <li>To build one web application in which gold rates, ornaments, bullion, customers, memos, sales,
+  karigar jobs and girvi loans are kept together and linked to each other.</li>
+  <li>To price every ornament live from the day’s rate, and to produce GST tax invoices with the
+  correct HSN code, HUID, CGST/SGST or IGST split, old-gold deduction, round-off and amount in words,
+  with gap-free invoice numbers for each payment mode and financial year.</li>
+  <li>To make money-critical operations safe: a sale, a memo, a job issue or a loan either completes in
+  full or leaves no trace, even when two users act at the same moment.</li>
+  <li>To keep each shop’s data private in a shared database (multi-tenancy), and to protect logins
+  with hashed passwords and signed, verified session tokens.</li>
+  <li>To test the system properly, with unit tests for the pure business rules and integration tests
+  for the API against a separate test database.</li>
+  <li>To gain practical experience of full-stack development with Next.js, React and SQL, and of
+  working with Git and GitHub.</li>
+</ol>
+
+<h2 data-toc="1.3">1.3 Scope of Work</h2>
+<p>The system covers the following areas:</p>
+<ul>
+  <li>Registration and login of a shop, with a signed session cookie and server-side checks on every
+  page and API request.</li>
+  <li>Daily gold rates per purity (24K, 22K, 18K, 14K), with the latest rate on or before a date used
+  for pricing.</li>
+  <li>An ornament inventory with tag number, HUID, category, purity, gross, stone and net weight,
+  making charge and stone value; a purity-by-category matrix with drill-down; and live prices.</li>
+  <li>Bullion lots bought from suppliers, sold by the gram, issued to karigars, and paid for in
+  instalments.</li>
+  <li>Customers with contact, state, GSTIN, PAN and only the last four digits of an Aadhaar number.</li>
+  <li>Approval memos: ornaments given to a customer on approval, returned or converted into a sale.</li>
+  <li>Sales through a point-of-sale screen, with old-gold exchange, GST split, round-off, payments in
+  instalments, and a printable A4 tax invoice.</li>
+  <li>Karigar job work: issue of gold from a lot, receipt of finished ornaments, wastage, a fine-gold
+  ledger and a labour bill with GST.</li>
+  <li>Girvi loans: valuation of pledged items, an LTV limit, daily simple interest, interest-first
+  repayment, overdue alerts and release.</li>
+  <li>A dashboard of the day’s figures and alerts, and Excel reports (sales register, stock register,
+  karigar ledger).</li>
+</ul>
+<p><b>Out of scope.</b> The system does not file GST returns, does not connect to the BIS HUID
+portal, does not send SMS or e-mail, and does not handle silver, diamonds or loose stones as separate
+stock. These are discussed in Section 6.2.</p>
+</section>
+
+<!-- ============================ CHAPTER 2 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="2." data-title="LITERATURE REVIEW"><span class="chap-no">CHAPTER 2</span><br>LITERATURE REVIEW</h1>
+
+<h2 data-toc="2.1">2.1 Review of Existing Literature &amp; Research Gaps</h2>
+
+<h3>2.1.1 Customer relationship management</h3>
+<p>Buttle and Maklan [1] describe CRM at three levels. <i>Strategic</i> CRM is the decision to put the
+customer at the centre of the business. <i>Operational</i> CRM automates the processes that touch
+customers, such as sales and service. <i>Analytical</i> CRM uses the data these processes create to
+understand customers and the business. In a jewellery shop the customer relationship is built on
+trust and credit: who has pieces on approval, who has paid how much of a bill, and whose gold is
+pledged with the shop. An operational CRM for this trade must therefore track goods and money, not
+only contacts. SwarnaTrack links every memo, sale, payment and loan to a customer, and the customer
+page shows all of them together.</p>
+
+<h3>2.1.2 Purity, hallmarking and HUID</h3>
+<p>The purity of gold is stated in karats, parts of 24. In practice the trade uses fixed fineness
+values: 24K is taken as 999 parts per thousand, 22K as 916, 18K as 750 and 14K as 585. The “fine
+weight” of a piece, the pure gold it contains, is its net weight multiplied by this factor. Fine weight
+is the common unit in which a shop settles accounts with suppliers and karigars.</p>
+<p>The Bureau of Indian Standards (BIS) runs the hallmarking scheme for gold jewellery under
+IS 1417 and IS 15820 [2]. Hallmarking was made mandatory in phases from 23 June 2021, and from
+1 April 2023 a hallmarked piece must carry a six-digit alphanumeric HUID (Hallmark Unique
+Identification) code, which can be checked by a buyer through the BIS CARE application [2], [3].
+SwarnaTrack therefore stores a HUID for each ornament, enforces that it is six letters or digits and
+unique within the shop, and prints it on the tax invoice.</p>
+
+<h3>2.1.3 GST on jewellery</h3>
+<p>Under GST, gold, including jewellery, is taxed at 3 per cent [4]. Articles of jewellery fall under
+HSN heading 7113 and gold bars and unwrought gold under heading 7108. The taxable value of an
+ornament includes the making charge and the value of stones. When the customer is in the same state
+as the shop, the tax is split equally into CGST and SGST; when the customer is in another state, the
+whole amount is charged as IGST. Many shops also take old gold from the customer and reduce the bill
+by its value. In this project, as specified by the shop’s process, GST is charged on the full value of
+the new ornaments and the old-gold value is deducted after tax, and the final amount is rounded to the
+nearest rupee with the round-off shown on the bill. A tax invoice must carry a serial number that is
+unique for the financial year; SwarnaTrack keeps a separate gap-free series for each payment mode
+(for example <code>SJ/C/12/2026-27</code> for cash and <code>SJ/O/…</code> for online).</p>
+<p>A karigar who makes ornaments from the shop’s gold provides a job-work service, and the labour
+charge attracts GST at its own rate. The project specification fixes this rate at 5 per cent; the
+applicable rate for job work on Chapter 71 goods should be confirmed with the shop’s tax adviser, and
+making it a setting is listed as future work.</p>
+
+<h3>2.1.4 Approval memos and karigar job work</h3>
+<p>Jewellers commonly let a trusted customer take pieces home “on approval” to show the family.
+Until the piece is returned or bought, it is not in the showcase and must not be sold to anyone else.
+In paper books the memo and the stock register are separate, so a piece on approval can be offered to a
+second customer by mistake.</p>
+<p>When a shop gives gold to a karigar, it records the weight and purity issued. The karigar returns
+finished ornaments and is allowed a small percentage of wastage (loss in melting and polishing). The
+account between the shop and the karigar is kept in fine gold: <i>balance = fine issued − fine received
+− wastage allowed</i>. Labour is paid separately, usually per gram. Keeping this ledger by hand is
+error-prone, because each receipt has a different weight and purity.</p>
+
+<h3>2.1.5 Girvi (loans against gold)</h3>
+<p>Many jewellers also lend money against pledged ornaments. Pawnbrokers and money-lenders are
+regulated by state money-lending laws, for example the Maharashtra Money-Lending (Regulation) Act,
+2014 [5]. For regulated lenders, the Reserve Bank of India has long capped the loan-to-value (LTV)
+ratio of gold loans at 75 per cent of the value of the gold, and its 2025 Directions on lending against
+gold collateral set tiered limits by loan size [6]. A prudent cap protects both lender and borrower when
+the gold price falls. SwarnaTrack values the pledged items at the day’s rate and refuses a principal
+above the configured cap (<code>MAX_LTV_PERCENT</code>, default 75). Interest in this trade is usually
+quoted per month; the system charges simple interest on the outstanding principal for each day, at the
+monthly rate divided by 30, and every repayment settles interest first and then principal.</p>
+
+<h3>2.1.6 Software foundations</h3>
+<p>The relational model [7] lets each fact be stored once and joined where needed, and database
+transactions with row locks make a group of changes atomic. REST [8] gives a uniform way to expose
+resources over HTTP. JSON Web Tokens [9] carry a signed session claim; the signature must be verified,
+not only decoded, or a user could forge a token. Passwords are stored with bcrypt [10], an adaptive hash.
+The OWASP Top 10 [11] lists broken access control as the most common web risk, which in a multi-shop
+system means one shop reading another’s records by guessing IDs.</p>
+
+<h3>2.1.7 Existing tools</h3>
+<p>Shops today use a mix of paper registers, spreadsheets, general accounting software, and
+jewellery-specific billing or ERP packages. Table 2.1 compares these, as categories, with the needs
+listed above. The comparison is general: individual products vary, and some jewellery ERPs cover more
+of these needs at a higher cost.</p>
+
+<div class="tbl">
+<div class="tcap">Table 2.1: Comparison of existing tools with SwarnaTrack</div>
+<table class="data small">
+<thead><tr><th>Need of a jewellery shop</th><th>Paper registers</th><th>Spreadsheets</th><th>General accounting software</th><th>Jewellery ERP packages</th><th>SwarnaTrack</th></tr></thead>
+<tbody>
+<tr><td>Live price from day’s rate, making and stones</td><td>Manual</td><td>Formula</td><td>No</td><td>Usually</td><td>Yes</td></tr>
+<tr><td>HUID per piece, unique</td><td>Manual</td><td>Column</td><td>No</td><td>Varies</td><td>Yes</td></tr>
+<tr><td>Pieces on approval blocked from sale</td><td>No</td><td>No</td><td>No</td><td>Varies</td><td>Yes</td></tr>
+<tr><td>Bullion sold by the gram</td><td>Manual</td><td>Manual</td><td>By quantity</td><td>Usually</td><td>Yes</td></tr>
+<tr><td>Karigar fine-gold ledger with wastage</td><td>Manual</td><td>Manual</td><td>No</td><td>Varies</td><td>Yes</td></tr>
+<tr><td>Girvi with daily interest and LTV cap</td><td>Manual</td><td>Formula</td><td>No</td><td>Separate module</td><td>Yes</td></tr>
+<tr><td>GST invoice, CGST/SGST vs IGST, old gold</td><td>Manual</td><td>Template</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Gap-free numbers per mode and FY</td><td>Manual</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Cost and effort to adopt</td><td>Low</td><td>Low</td><td>Low</td><td>Medium–High</td><td>Low</td></tr>
+</tbody></table>
+</div>
+
+<h3>2.1.8 Research gaps</h3>
+<p>The review shows the following gaps, which this project addresses:</p>
+<ol>
+  <li><b>No gold-specific model in common tools.</b> General tools treat an ornament as an item with a
+  quantity and a fixed price, not as a weight of a given purity priced daily.</li>
+  <li><b>Approval goods are invisible to stock.</b> Pieces out on memo are still counted as available,
+  so the same piece can be offered twice.</li>
+  <li><b>Fine-gold accounts are kept apart.</b> The karigar book and the bullion register do not talk to
+  the stock register, so wastage and balances are not checked against each other.</li>
+  <li><b>Girvi interest is calculated by hand.</b> Partial payments, interest-first allocation and
+  overdue checks are easy to get wrong.</li>
+  <li><b>Partial failures.</b> When a bill is written in one book and stock is crossed out in another,
+  an interruption leaves the books out of step. A transaction-based system removes this.</li>
+</ol>
+</section>
+
+<!-- ============================ CHAPTER 3 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="3." data-title="METHODOLOGY"><span class="chap-no">CHAPTER 3</span><br>METHODOLOGY</h1>
+
+<h2 data-toc="3.1">3.1 Development Process</h2>
+<p>The work began with a written specification of the shop’s process: fourteen domain rules
+covering rates, ornaments, bullion, customers, memos, sales, invoice numbering, transactions, karigar
+work, girvi, the invoice layout, the dashboard and reports. The system was then built in layers, in a
+fixed order, so that every layer was tested before the next one was put on top of it (Figure 3.1).
+Each feature was committed to Git separately with a descriptive message, so the history of the
+repository shows the order in which the system was built.</p>
+<p>The code was written with the help of an AI coding assistant (Claude Code), working from the
+specification. Every module was run, checked against the rules and tested; the defects found during
+this checking are described in Section 5.3.</p>
+
+<figure class="fig-mid">
+<pre class="mermaid">
+flowchart TB
+  A["Specification<br/>14 domain rules"] --> B["Schema,<br/>migrations, seed"]
+  B --> C["Pure business<br/>rules + unit tests"]
+  C --> D["Services and<br/>REST APIs"]
+  D --> E["Screens<br/>(React pages)"]
+  E --> F["API integration<br/>tests"]
+  F --> G["README, screenshots,<br/>report"]
+  F -. "defect found" .-> C
+  F -. "defect found" .-> D
+</pre>
+<figcaption>Figure 3.1: Order of development, with feedback from testing</figcaption>
+</figure>
+
+<h2 data-toc="3.2">3.2 Technology Stack</h2>
+<p>Table 3.1 lists the technologies used and the reason for each choice.</p>
+<div class="tbl">
+<div class="tcap">Table 3.1: Technology stack</div>
+<table class="data">
+<thead><tr><th>Layer</th><th>Technology</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Framework</td><td>Next.js 16 (App Router), JavaScript</td><td>Pages and REST API in one project; server rendering and route handlers</td></tr>
+<tr><td>User interface</td><td>React 19, Bootstrap 5, lucide-react</td><td>Responsive layout and familiar components; light icon set</td></tr>
+<tr><td>Charts</td><td>Recharts 3</td><td>Simple React charts for the dashboard</td></tr>
+<tr><td>Database</td><td>MySQL / MariaDB 10.11</td><td>Relational data, transactions, row locks, CHECK constraints</td></tr>
+<tr><td>Data access</td><td>Knex.js 3 with mysql2</td><td>Migrations, seeds and parameterised queries</td></tr>
+<tr><td>Validation</td><td>Zod 4</td><td>One schema per request body; clear field errors</td></tr>
+<tr><td>Authentication</td><td>bcryptjs, jose (JWT, HS256)</td><td>Hashed passwords; signed tokens verified also on the Edge runtime</td></tr>
+<tr><td>Reports</td><td>ExcelJS</td><td>Formatted .xlsx sales, stock and karigar reports</td></tr>
+<tr><td>Testing</td><td>Vitest; Node test runner script; Playwright</td><td>Unit tests; API integration tests; screenshots</td></tr>
+<tr><td>Version control</td><td>Git and GitHub</td><td>One commit per feature</td></tr>
+</tbody></table>
+</div>
+
+<h2 data-toc="3.3">3.3 System Architecture</h2>
+<p>Figure 3.2 shows the architecture. The browser loads React pages and calls the REST API with
+<code>fetch</code>; the session token travels in an <i>httpOnly</i> cookie that page scripts cannot
+read. Every request first passes through <code>middleware.js</code>, which verifies the token’s
+signature, issuer, audience and expiry with <i>jose</i>. A request without a valid token is refused
+with HTTP 401 (API) or redirected to the login page (pages). Route handlers parse the body with a Zod
+schema and call a service function with the shop’s <code>user_id</code>. Services contain all database
+work; they run inside transactions and use pure functions in <code>lib/</code> for every calculation.
+The pure functions have no database access, so they can be unit tested directly.</p>
+
+<figure>
+<pre class="mermaid">
+flowchart TB
+  subgraph Browser
+    UI["React pages<br/>Bootstrap · Recharts"]
+    INV["Printable invoice page"]
+  end
+  subgraph Next["Next.js 16 server"]
+    MW["middleware.js<br/>jose jwtVerify: signature, iss, aud, exp"]
+    API["Route handlers<br/>app/api/**/route.js"]
+    VAL["validators.js (Zod)"]
+    SVC["services/*<br/>transactions · FOR UPDATE · user_id scope"]
+    PURE["pricing · invoice · girvi · karigar<br/>(pure, unit tested)"]
+  end
+  DB[("MySQL / MariaDB")]
+  XLSX["ExcelJS reports"]
+  UI -- "JSON + httpOnly cookie" --> MW
+  INV --> MW
+  MW --> API
+  API --> VAL
+  API --> SVC
+  SVC --> PURE
+  SVC --> XLSX
+  SVC -- "Knex / mysql2" --> DB
+</pre>
+<figcaption>Figure 3.2: System architecture of SwarnaTrack</figcaption>
+</figure>
+
+<h2 data-toc="3.4">3.4 Database Design</h2>
+<p>The database has 19 tables, created by four Knex migrations. Every business table carries the
+owning shop’s <code>user_id</code>, and every query filters on it. Figure 3.3 shows the main
+relationships and Table 3.2 lists the tables. Rules that must never be broken are also enforced by the
+database itself:</p>
+<ul>
+  <li>CHECK constraints keep <code>0 ≤ remaining_wt ≤ total_wt</code> on a bullion lot and
+  <code>net_wt = gross_wt − stone_wt</code> on an ornament.</li>
+  <li>Unique indexes cover the tag number and HUID within a shop, the rate per shop, date and purity,
+  and the invoice number per shop, payment mode, financial year and sequence.</li>
+  <li>Weights are stored as DECIMAL with three decimals and money as DECIMAL with two, never as
+  floating point.</li>
+</ul>
+
+<figure class="fig-full">
+<pre class="mermaid">
+flowchart LR
+  U(["users (shop)"])
+  subgraph STOCK["Stock"]
+    GR["gold_rates"]
+    BL["bullion_lots"]
+    SP["supplier_payments"]
+    OR["ornaments"]
+  end
+  subgraph KAR["Karigar job work"]
+    K["karigars"]
+    KJ["karigar_jobs"]
+    KR["karigar_receipts"]
+  end
+  subgraph SALE["Customers, memos and sales"]
+    C["customers"]
+    M["memos"]
+    MI["memo_items"]
+    S["sales"]
+    SI["sale_items"]
+    SO["sale_old_gold"]
+    SPY["sale_payments"]
+    DC["doc_counters"]
+  end
+  subgraph GIR["Girvi"]
+    GL["girvi_loans"]
+    GI["girvi_items"]
+    GP["girvi_payments"]
+  end
+  U --> GR & BL & OR & C & K & DC
+  BL --> SP
+  BL --> KJ
+  K --> KJ
+  KJ --> KR
+  KR -- "creates 1:1" --> OR
+  C --> M --> MI
+  OR --> MI
+  C --> S --> SI
+  OR -. "0..1" .-> SI
+  BL -. "0..1" .-> SI
+  S --> SO & SPY
+  M -. "converted" .-> S
+  C --> GL --> GI & GP
+</pre>
+<figcaption>Figure 3.3: Entity relationship diagram of the main tables</figcaption>
+<p class="fig-note">Each arrow points from the “one” side to the “many” side of a relationship; dotted arrows are optional links.
+Every table also carries <code>user_id</code>. The full diagram with columns is in the project README.</p>
+</figure>
+
+<div class="tbl">
+<div class="tcap">Table 3.2: Database tables and their purpose</div>
+<table class="data small">
+<thead><tr><th>Table</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>users</td><td>Shop accounts: e-mail, bcrypt password hash, shop name, state, GSTIN</td></tr>
+<tr><td>gold_rates</td><td>Rate per gram for each date and purity (unique per shop, date, purity)</td></tr>
+<tr><td>customers</td><td>Name, phone, address, state, GSTIN, PAN, last 4 digits of Aadhaar</td></tr>
+<tr><td>doc_counters</td><td>Last used sequence per shop, document type and financial year (locked row)</td></tr>
+<tr><td>bullion_lots</td><td>Raw gold bought: purity, total and remaining weight, cost, amount paid, status</td></tr>
+<tr><td>supplier_payments</td><td>Instalments paid to the supplier of a lot</td></tr>
+<tr><td>ornaments</td><td>Tag, HUID, category, purity, weights, making charge, stone value, status, source</td></tr>
+<tr><td>karigars</td><td>Artisans who make ornaments for the shop</td></tr>
+<tr><td>karigar_jobs</td><td>Gold issued from a lot: weight, fine weight, finished purity, labour rate, wastage %</td></tr>
+<tr><td>karigar_receipts</td><td>Finished pieces received against a job, with fine weight, wastage and labour</td></tr>
+<tr><td>memos, memo_items</td><td>Pieces given on approval and the status of each line</td></tr>
+<tr><td>sales, sale_items</td><td>Invoice header (numbers, tax, totals) and lines (ornament or bullion)</td></tr>
+<tr><td>sale_old_gold</td><td>Old gold taken in exchange: gross weight, touch %, fine weight, value</td></tr>
+<tr><td>sale_payments</td><td>Payments received against an invoice</td></tr>
+<tr><td>girvi_loans, girvi_items</td><td>Loan header (principal, rate, valuation, status) and pledged pieces</td></tr>
+<tr><td>girvi_payments</td><td>Repayments split into interest and principal</td></tr>
+</tbody></table>
+</div>
+
+<h2 data-toc="3.5">3.5 Business Process Model</h2>
+<p>An ornament moves through a small number of states (Figure 3.4). It enters stock either from a
+purchase or from a karigar receipt. It can go out on approval and come back, and it leaves stock when
+it is sold. The system allows only these moves: for example, a piece that is on memo cannot be put on a
+second memo or billed to another customer.</p>
+
+<figure>
+<pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> in_stock : purchase entry
+  [*] --> in_stock : karigar receipt
+  in_stock --> on_memo : approval memo
+  on_memo --> in_stock : returned
+  on_memo --> sold : memo converted to sale
+  in_stock --> sold : sale (POS)
+  sold --> [*]
+</pre>
+<figcaption>Figure 3.4: Life of an ornament in the system</figcaption>
+</figure>
+
+<p>Figure 3.5 shows the steps of a sale. All reads that matter are done with
+<code>SELECT … FOR UPDATE</code> inside one transaction, and every rule is checked before the first
+write. If any check fails, the transaction is rolled back and no row is left behind. The invoice
+number is taken from the locked counter row only after all checks pass, so a refused sale never uses
+up a number and the series stays gap-free.</p>
+
+<figure>
+<pre class="mermaid">
+sequenceDiagram
+  participant C as POS screen
+  participant A as POST /api/sales
+  participant S as createSale()
+  participant D as Database
+  C->>A: items, old gold, payment
+  A->>A: verify JWT, Zod parse
+  A->>S: (userId, input)
+  S->>D: BEGIN
+  S->>D: SELECT customer, memo, ornaments, lots FOR UPDATE
+  S->>S: refuse sold, on-memo, oversold or missing rate (ROLLBACK)
+  S->>S: price lines, GST split, old gold, round-off
+  S->>D: lock doc_counters row, next seq for (mode, FY)
+  S->>D: INSERT sale, items, old gold, payment and UPDATE stock
+  S->>D: COMMIT
+  A-->>C: 201 with invoice_no SJ/C/12/2026-27
+</pre>
+<figcaption>Figure 3.5: Steps of a sale inside one database transaction</figcaption>
+</figure>
+</section>
+
+<!-- ============================ CHAPTER 4 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="4." data-title="IMPLEMENTATION &amp; RESULTS"><span class="chap-no">CHAPTER 4</span><br>IMPLEMENTATION &amp; RESULTS</h1>
+
+<h2 data-toc="4.1">4.1 Features Built</h2>
+<p>Table 4.1 summarises the modules of the system. The application has 27 screens and 35 API route
+files, in about 7,300 lines of JavaScript, CSS and SQL migration code. The demo database is filled by a
+seed script that goes through the same service functions as the API, so the demo data obeys every
+rule: 210 days of gold rates, 12 customers, 4 bullion lots, 64 ornaments, 3 karigars with 3 jobs,
+26 sales, 4 memos and 5 girvi loans.</p>
+
+<div class="tbl">
+<div class="tcap">Table 4.1: Modules of the system</div>
+<table class="data small">
+<thead><tr><th>Module</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Authentication</td><td>Register, login, logout; bcrypt hashes; JWT in an httpOnly cookie, verified in middleware and APIs</td></tr>
+<tr><td>Gold rates</td><td>Daily rate per purity; latest rate on or before a date; chart of rate history</td></tr>
+<tr><td>Inventory</td><td>Ornaments with HUID and live price; purity × category matrix with drill-down; list and search</td></tr>
+<tr><td>Bullion</td><td>Lots by weight and purity; sale by the gram; supplier payments with paid / partial / unpaid status</td></tr>
+<tr><td>Customers</td><td>KYC fields, Aadhaar last 4 only; history of memos, sales and loans</td></tr>
+<tr><td>Approval memos</td><td>Issue pieces on approval; return or convert lines to a sale</td></tr>
+<tr><td>Sales (POS)</td><td>Ornament and bullion lines; old gold; CGST/SGST or IGST; round-off; instalments</td></tr>
+<tr><td>Tax invoice</td><td>Printable A4 invoice with HSN 7113/7108, HUID, tax split and amount in words</td></tr>
+<tr><td>Karigar</td><td>Issue gold from a lot; receive ornaments; wastage; fine-gold ledger; labour bill with GST</td></tr>
+<tr><td>Girvi</td><td>Valuation at day’s rate; LTV cap; daily simple interest; interest-first payments; release</td></tr>
+<tr><td>Dashboard</td><td>Stock value, today’s sales, receivables, payables, karigar gold, girvi, memo pieces, charts and alerts</td></tr>
+<tr><td>Reports</td><td>Sales register, stock register and karigar ledger as Excel files for any date range</td></tr>
+</tbody></table>
+</div>
+
+<h2 data-toc="4.2">4.2 Login, Dashboard and Gold Rates</h2>
+<p>A shop logs in with its e-mail and password (Figure 4.1). The password is checked against its
+bcrypt hash; when the e-mail does not exist, a dummy hash is still compared, so the response time does
+not reveal which e-mails are registered. On success the server sets a signed session cookie that lasts
+eight hours.</p>
+<figure><img src="../screenshots/01-login.png" class="shot-sm"><figcaption>Figure 4.1: Login page</figcaption></figure>
+
+<p>The dashboard (Figure 4.2) shows the value of stock at today’s rate, the day’s sales, the amount
+receivable from customers and payable to suppliers, the fine gold out with karigars, girvi principal and
+accrued interest, and the pieces out on memo. It also has a chart of recent sales, stock by purity, a
+stock register summary, and alerts: today’s rates not yet entered, memos past their due date, and girvi
+loans with interest unpaid for more than 30 days.</p>
+<figure><img src="../screenshots/02-dashboard.png"><figcaption>Figure 4.2: Dashboard</figcaption></figure>
+
+<p>Rates are entered once a day for each purity (Figure 4.3). Pricing always uses the latest rate on
+or before the date of the transaction, so a sale on a day with no new rate still has a price, and a
+back-dated sale uses the rate of its own date.</p>
+<figure><img src="../screenshots/03-gold-rates.png"><figcaption>Figure 4.3: Gold rates page with history</figcaption></figure>
+
+<h2 data-toc="4.3">4.3 Ornament Inventory and Matrix</h2>
+<p>The inventory opens as a matrix of purity against category (Figure 4.4). Each cell shows the
+number of pieces in stock and their net weight. Opening a cell lists the pieces behind it with their
+live price (Figure 4.5). The live price of an ornament is computed by a pure function:</p>
+<p class="formula">price = net weight × rate(purity, date) + making charge + stone value</p>
+<p>where the making charge is either per gram of net weight, a percentage of the gold value, or a fixed
+amount. Figure 4.6 shows the form for a new ornament; the net weight is computed from the gross and
+stone weights, and the HUID is checked for format and uniqueness.</p>
+<figure><img src="../screenshots/04-inventory-matrix.png"><figcaption>Figure 4.4: Inventory matrix by purity and category</figcaption></figure>
+<figure><img src="../screenshots/05-inventory-drilldown.png"><figcaption>Figure 4.5: Pieces behind one cell of the matrix, with live prices</figcaption></figure>
+<figure><img src="../screenshots/07-ornament-form.png"><figcaption>Figure 4.6: Form to add an ornament</figcaption></figure>
+
+<h2 data-toc="4.4">4.4 Bullion Lots and Supplier Payments</h2>
+<p>Raw gold is recorded as a lot with its purity, total weight and cost per gram (Figure 4.7). The
+remaining weight goes down when gold is sold by the gram or issued to a karigar. The deduction is a
+guarded update (<code>remaining_wt = remaining_wt − w</code> only where
+<code>remaining_wt ≥ w</code>), and a CHECK constraint stops the weight from ever going below zero, so a
+lot cannot be oversold even by two users at once. Payments to the supplier are recorded against the
+lot (Figure 4.8); the lot shows as paid, partial or unpaid, and a payment larger than the balance is
+refused.</p>
+<figure><img src="../screenshots/08-bullion-lots.png"><figcaption>Figure 4.7: Bullion lots with remaining weight and payment status</figcaption></figure>
+<figure><img src="../screenshots/09-supplier-payment-modal.png"><figcaption>Figure 4.8: Recording a payment to the supplier of a lot</figcaption></figure>
+
+<h2 data-toc="4.5">4.5 Customers and Approval Memos</h2>
+<p>A customer record holds name, phone, address, state, GSTIN and PAN (Figure 4.9). For identity,
+only the last four digits of an Aadhaar number are stored; the form and the API refuse anything else.
+The customer’s state decides whether a sale is intra-state or inter-state.</p>
+<figure><img src="../screenshots/10-customers.png"><figcaption>Figure 4.9: Customers page</figcaption></figure>
+<p>A memo gives one or more pieces to a customer on approval with a due date (Figure 4.10). The
+pieces change to <i>on memo</i>, and the system refuses to put them on another memo or to sell them to
+anyone else. From the memo page (Figure 4.11) each line can be returned to stock or converted into a
+sale; the POS screen then opens with the customer and pieces already filled in. When every line is
+settled, the memo closes itself.</p>
+<figure><img src="../screenshots/11-memos.png"><figcaption>Figure 4.10: Memos page</figcaption></figure>
+<figure><img src="../screenshots/12-memo-detail.png"><figcaption>Figure 4.11: Memo detail with return and convert actions</figcaption></figure>
+
+<h2 data-toc="4.6">4.6 Sales, Old Gold and Tax Invoice</h2>
+<p>The POS screen (Figure 4.12) lets the user search ornaments by tag or HUID, add bullion by weight,
+add old gold by gross weight and touch (purity) percentage, choose the payment mode and record an
+advance. Totals are recomputed on every change with the same pure functions the server uses. The
+server recomputes everything again and never trusts prices sent by the browser.</p>
+<figure><img src="../screenshots/13-new-sale-pos.png"><figcaption>Figure 4.12: Point-of-sale screen</figcaption></figure>
+
+<p>Table 4.2 is a worked example computed by the system’s own functions: one 22K ring of 12.450 g
+gross with 0.350 g of stones, a making charge of ₹650 per gram, stones worth ₹1,800, a 22K rate of
+₹12,150 per gram, and 6.200 g of old gold at 84 per cent touch.</p>
+<div class="tbl">
+<div class="tcap">Table 4.2: Worked example of a sale with old-gold exchange</div>
+<table class="data small num">
+<thead><tr><th>Step</th><th>Calculation</th><th>Amount (₹)</th></tr></thead>
+<tbody>
+<tr><td>Net weight</td><td>12.450 − 0.350 = 12.100 g</td><td></td></tr>
+<tr><td>Gold value</td><td>12.100 × 12,150</td><td>1,47,015.00</td></tr>
+<tr><td>Making charge</td><td>12.100 × 650</td><td>7,865.00</td></tr>
+<tr><td>Stone value</td><td></td><td>1,800.00</td></tr>
+<tr><td><b>Taxable value</b></td><td></td><td><b>1,56,680.00</b></td></tr>
+<tr><td>CGST 1.5% + SGST 1.5% (same state)</td><td>2,350.20 + 2,350.20</td><td>4,700.40</td></tr>
+<tr><td><b>Invoice total</b></td><td></td><td><b>1,61,380.40</b></td></tr>
+<tr><td>Less old gold</td><td>6.200 × 84% = 5.208 g fine × 12,150</td><td>−63,277.20</td></tr>
+<tr><td>Round-off</td><td></td><td>−0.20</td></tr>
+<tr><td><b>Net payable</b></td><td>Rupees Ninety Eight Thousand One Hundred Three Only</td><td><b>98,103.00</b></td></tr>
+</tbody></table>
+</div>
+<p>For a customer in another state the same bill carries IGST of ₹4,700.40 instead of CGST and SGST,
+and the net payable is unchanged. Amounts are always shown in the Indian system (lakh and crore), and
+weights with three decimals.</p>
+
+<p>When the sale is saved, the server assigns the next number in the series for its payment mode
+and financial year, such as <code>SJ/C/12/2026-27</code>. The counter row is locked with
+<code>SELECT … FOR UPDATE</code> inside the sale’s transaction, so two sales saved at the same moment
+get consecutive numbers, and on 1 April the series restarts at 1 for the new financial year. Sales are
+listed with amounts received and outstanding (Figure 4.13), and further instalments can be recorded
+from the sale page (Figure 4.14).</p>
+<figure><img src="../screenshots/14-sales-list.png"><figcaption>Figure 4.13: Sales list with payment status</figcaption></figure>
+<figure><img src="../screenshots/15-sale-detail.png"><figcaption>Figure 4.14: Sale detail with payments</figcaption></figure>
+
+<p>The tax invoice (Figure 4.15) is an A4 page that prints from the browser. It shows the shop’s
+GSTIN and BIS licence, the customer’s details and state, each line with its HSN code (7113 for
+jewellery, 7108 for bullion), HUID, purity, weights, rate and making charge, the tax split, old gold,
+round-off and the amount in words. Figure 4.16 shows an inter-state invoice with IGST.</p>
+<figure><img src="../screenshots/16-tax-invoice.png" class="shot-tall"><figcaption>Figure 4.15: Tax invoice with CGST and SGST</figcaption></figure>
+<figure><img src="../screenshots/17-tax-invoice-igst.png" class="shot-tall"><figcaption>Figure 4.16: Inter-state tax invoice with IGST</figcaption></figure>
+
+<h2 data-toc="4.7">4.7 Karigar Job Work</h2>
+<p>Gold is issued to a karigar from a bullion lot as a job (Figure 4.17). The job records the weight
+issued, its fine weight at the lot’s purity, the purity the finished pieces will have, the labour rate
+per gram and the wastage allowed. When pieces come back, each receipt creates an ornament in stock,
+with its fine weight at the job’s purity and the wastage allowed on it (Figure 4.19). The system
+refuses a receipt that would make the fine gold received greater than the fine gold issued.</p>
+<p>The karigar’s page (Figure 4.18) is a running ledger in fine gold with the balance after each entry,
+and a labour bill with GST at 5 per cent on the labour amount.</p>
+<figure><img src="../screenshots/18-karigars.png"><figcaption>Figure 4.17: Karigars with fine-gold balances</figcaption></figure>
+<figure><img src="../screenshots/19-karigar-ledger.png"><figcaption>Figure 4.18: Karigar ledger with running fine-gold balance</figcaption></figure>
+<figure><img src="../screenshots/20-karigar-job.png"><figcaption>Figure 4.19: A karigar job with receipts</figcaption></figure>
+
+<h2 data-toc="4.8">4.8 Girvi Loans</h2>
+<p>A girvi loan is opened by listing the pledged pieces (Figure 4.21). Each is valued at the day’s rate
+for its purity, and the system shows the largest principal allowed, the valuation times the LTV cap; a
+higher principal is refused. Interest is simple interest on the outstanding principal, charged for each
+day at the monthly rate divided by 30. A payment first settles interest and then reduces principal.
+A loan is marked <i>interest overdue</i> when interest has not been fully paid for more than 30 days,
+and it is released when the full outstanding amount is paid (Figure 4.22).</p>
+<div class="tbl">
+<div class="tcap">Table 4.3: Worked example of girvi interest</div>
+<table class="data small num">
+<thead><tr><th>Event</th><th>Calculation</th><th>Amount (₹)</th></tr></thead>
+<tbody>
+<tr><td>Valuation ₹2,00,000, LTV 75%</td><td>maximum principal</td><td>1,50,000.00</td></tr>
+<tr><td>Loan of ₹1,00,000 at 1.5% per month from 01-08-2026</td><td>interest per day = 1,00,000 × 1.5% ÷ 30</td><td>50.00</td></tr>
+<tr><td>Payment of ₹3,000 on 15-09-2026 (45 days)</td><td>interest 45 × 50 = 2,250; principal 750</td><td>3,000.00</td></tr>
+<tr><td>Position on 11-12-2026 (87 more days)</td><td>99,250 × 1.5% ÷ 30 × 87</td><td>4,317.38</td></tr>
+<tr><td><b>Total outstanding</b></td><td>principal 99,250 + interest 4,317.38 (overdue: 87 &gt; 30 days)</td><td><b>1,03,567.38</b></td></tr>
+</tbody></table>
+</div>
+<figure><img src="../screenshots/21-girvi-loans.png"><figcaption>Figure 4.20: Girvi loans with outstanding interest and status</figcaption></figure>
+<figure><img src="../screenshots/22-girvi-new.png"><figcaption>Figure 4.21: New girvi loan with valuation and LTV limit</figcaption></figure>
+<figure><img src="../screenshots/23-girvi-detail.png"><figcaption>Figure 4.22: Girvi loan detail with payment allocation</figcaption></figure>
+
+<h2 data-toc="4.9">4.9 Reports and Mobile Layout</h2>
+<p>The reports page (Figure 4.23) downloads Excel files for a chosen date range: a sales register with
+the tax split of each invoice, a stock register of ornaments and bullion lots with weights and live values, and a karigar
+ledger. The default range starts at the beginning of the current financial year. The interface is
+responsive; on a phone the sidebar becomes a menu (Figure 4.24).</p>
+<figure><img src="../screenshots/24-reports.png"><figcaption>Figure 4.23: Reports page</figcaption></figure>
+<figure><img src="../screenshots/25-mobile-dashboard.png" class="shot-phone"><figcaption>Figure 4.24: Dashboard on a phone screen</figcaption></figure>
+
+<h2 data-toc="4.10">4.10 Security and Data Isolation</h2>
+<ul>
+  <li><b>Session tokens are verified, not decoded.</b> <code>middleware.js</code> calls
+  <code>jwtVerify</code> from <i>jose</i>, which checks the HS256 signature, issuer, audience and expiry.
+  A forged or altered token is refused.</li>
+  <li><b>Every query is scoped by shop.</b> Each service function takes the shop’s <code>user_id</code>
+  and filters on it, including the IDs in a request body. A record of another shop is answered with
+  HTTP 404, the same as a record that does not exist, so IDs cannot be probed.</li>
+  <li><b>Every request body is validated</b> with a Zod schema before any database work.</li>
+  <li><b>No raw SQL text from requests.</b> All queries go through Knex with bound parameters.</li>
+  <li><b>Minimal personal data.</b> Only the last four digits of an Aadhaar number are kept.</li>
+  <li><b>No secrets in the repository.</b> Settings come from <code>.env</code>, which is ignored by Git;
+  <code>.env.example</code> documents every variable.</li>
+</ul>
+
+<h2 data-toc="4.11">4.11 Results</h2>
+<p>All the modules listed in Table 4.1 work end to end on the demo data. The production build
+(<code>next build</code>) succeeds, every screen in this chapter was captured from the running
+application without browser console errors, and the worked examples in Tables 4.2 and 4.3 match the
+values shown on the screens. The automated tests described in Chapter 5 all pass. The source code,
+README with setup instructions, and these screenshots are available in the project repository [22].</p>
+</section>
+
+<!-- ============================ CHAPTER 5 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="5." data-title="TESTING"><span class="chap-no">CHAPTER 5</span><br>TESTING</h1>
+
+<h2 data-toc="5.1">5.1 Testing Approach</h2>
+<p>Testing was done at two levels.</p>
+<ul>
+  <li><b>Unit tests</b> (Vitest) cover the pure functions in <code>lib/</code>: rounding, purity and
+  fine weight, making charges, ornament and bullion prices, old gold, the GST split, sale totals and
+  round-off, payment status, financial year and invoice numbers, amounts in words in lakh and crore,
+  girvi interest and allocation, and the karigar balance. They run in well under a second
+  (<code>npm test</code>).</li>
+  <li><b>API integration tests</b> (<code>npm run test:api</code>) start the built application against
+  a <i>separate</i> database, <code>swarnatrack_test</code>. The script refuses to run if the test
+  database has the same name as the main one. It resets the test database with the migrations, registers
+  two shops, and sends real HTTP requests with cookies, checking both the responses and the rows left in
+  the database. It prints a pass/fail table and saves it to <code>tests/integration/results.md</code>.</li>
+</ul>
+
+<h2 data-toc="5.2">5.2 Test Cases and Results</h2>
+<div class="tbl">
+<div class="tcap">Table 5.1: Unit test summary</div>
+<table class="data small">
+<thead><tr><th>Test file</th><th>What it covers</th><th>Tests</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>pricing.test.js</td><td>Rounding, purity, fine and net weight, rates, making, prices, old gold, GST, totals, payment status, HSN</td><td>20</td><td>Pass</td></tr>
+<tr><td>girvi.test.js</td><td>LTV limit, daily interest, interest-first allocation, partial and full payment, overdue</td><td>7</td><td>Pass</td></tr>
+<tr><td>invoice.test.js</td><td>Financial year, invoice format and parsing, amount in words (lakh, crore, paise)</td><td>6</td><td>Pass</td></tr>
+<tr><td>dates.test.js</td><td>IST dates, day counts, month addition, validation</td><td>4</td><td>Pass</td></tr>
+<tr><td>karigar.test.js</td><td>Receipt fine weight and wastage, balance, labour bill with GST</td><td>3</td><td>Pass</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td><b>40</b></td><td><b>40 / 40 Pass</b></td></tr>
+</tbody></table>
+</div>
+
+<div class="tbl">
+<div class="tcap">Table 5.2: API integration test cases and results</div>
+<table class="data small" id="it-table">
+<thead><tr><th>No.</th><th>Test</th><th>Status</th></tr></thead>
+<tbody>{{INTEGRATION_ROWS}}</tbody></table>
+</div>
+<p>{{INTEGRATION_SUMMARY}}</p>
+
+<h2 data-toc="5.3">5.3 Defects Found and Fixed</h2>
+<p><b>Karigar purity.</b> In the first version a karigar job took its purity from the bullion lot it was
+issued from. Because lots are usually 24K, every finished ornament was recorded as 24K, which is wrong:
+a karigar is given fine gold and returns 22K or 18K jewellery. The fix added a <i>finished purity</i>
+field to the job. The fine weight issued is computed at the lot’s purity and the fine weight received
+at the job’s purity, so the ledger compares like with like.</p>
+<p><b>Old gold larger than the bill.</b> While building the demo data, the seed script tried to take
+more old gold than the value of a small ornament, and the sale was refused with “Old gold value is more
+than the invoice total”. This was the system working as intended. The seed was corrected to take old
+gold only against heavier pieces.</p>
+<p><b>Mutation check of the test suite.</b> To check that the integration tests really detect faults,
+the rule that stops a piece on memo from being sold was deliberately removed, the application was
+rebuilt and the suite was run again. Five tests failed (tests 7, 8, 11, 12 and 14), because the
+memo was no longer protected and invoice numbers were used by sales that should have been refused. The
+rule was then restored and all 20 tests passed again.</p>
+<p><b>Interface defects.</b> Charts did not draw their bars in some renders until animation was turned
+off; the sidebar background did not reach the bottom of long pages; and the close button of dialogs
+sat next to the title. All three were fixed in the stylesheet and components.</p>
+
+<h2 data-toc="5.4">5.4 Other Observations</h2>
+<ul>
+  <li>Next.js 16 marks <code>middleware.js</code> as deprecated in favour of a new <code>proxy.js</code>
+  file. The middleware still works and was kept as specified; moving to <code>proxy.js</code> is a small
+  future change.</li>
+  <li>Every refused request returns a clear message (for example “… is out on an approval memo and cannot be sold to
+  anyone else”), which the forms show to the user.</li>
+  <li>The integration test for five simultaneous sales confirmed that the counter lock serialises
+  invoice numbers without deadlocks; the transaction helper also retries automatically if MariaDB
+  reports a deadlock.</li>
+</ul>
+</section>
+
+<!-- ============================ CHAPTER 6 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="6." data-title="CONCLUSION &amp; FUTURE SCOPE"><span class="chap-no">CHAPTER 6</span><br>CONCLUSION &amp; FUTURE SCOPE</h1>
+
+<h2 data-toc="6.1">6.1 Conclusion</h2>
+<p>SwarnaTrack brings the separate books of a gold jewellery shop into one web application. Stock is
+priced live from the day’s rate; pieces on approval are protected from being sold twice; bullion is
+sold by the gram and can never be oversold; karigar accounts are kept in fine gold with wastage; girvi
+interest is computed exactly; and every sale produces a GST tax invoice with a gap-free number. Because
+money-critical operations run inside transactions with row locks, a refused or interrupted operation
+leaves the books unchanged. Each shop’s data is isolated, sessions are signed and verified, and the
+business rules are covered by 40 unit tests and 20 API integration tests, all of which pass.</p>
+<p>The project gave practical experience of modelling a real business precisely, of designing a
+relational schema with constraints, of writing transactional server code, and of testing a web
+application at more than one level.</p>
+
+<h2 data-toc="6.2">6.2 Future Scope</h2>
+<ol>
+  <li>Make the labour GST rate and the overdue period settings of the shop, like the GST rate and LTV cap.</li>
+  <li>Support silver and diamond jewellery, with stone details and certificates.</li>
+  <li>Send memo reminders, invoices and girvi interest notices by SMS, WhatsApp or e-mail.</li>
+  <li>Several users per shop with roles (owner, sales, accounts) and an audit log.</li>
+  <li>Export data for GST returns, and generate e-invoices where the shop’s turnover requires them.</li>
+  <li>Barcode or QR tags for ornaments, and scanning at the POS.</li>
+  <li>Move from <code>middleware.js</code> to the new <code>proxy.js</code> convention of Next.js 16.</li>
+  <li>Daily automatic backup of the database.</li>
+</ol>
+</section>
+
+<!-- ============================ CHAPTER 7 ============================ -->
+<section class="chapter">
+<h1 class="chap" data-toc="7." data-title="REFERENCES"><span class="chap-no">CHAPTER 7</span><br>REFERENCES</h1>
+<ol class="refs">
+  <li>F. Buttle and S. Maklan, <i>Customer Relationship Management: Concepts and Technologies</i>, 4th ed. London, U.K.: Routledge, 2019.</li>
+  <li>Bureau of Indian Standards, “Hallmarking of Gold Jewellery and Gold Artefacts.” [Online]. Available: https://www.bis.gov.in/hallmarking-overview/</li>
+  <li>Ministry of Consumer Affairs, Food and Public Distribution, Government of India, press releases on mandatory hallmarking and six-digit HUID (2021–2023). [Online]. Available: https://pib.gov.in</li>
+  <li>Central Board of Indirect Taxes and Customs, “GST Goods and Services Rates.” [Online]. Available: https://cbic-gst.gov.in/gst-goods-services-rates.html</li>
+  <li>Government of Maharashtra, <i>The Maharashtra Money-Lending (Regulation) Act, 2014</i>.</li>
+  <li>Reserve Bank of India, “Reserve Bank of India (Lending Against Gold and Silver Collateral) Directions, 2025,” and earlier circulars on LTV for gold loans. [Online]. Available: https://www.rbi.org.in</li>
+  <li>E. F. Codd, “A relational model of data for large shared data banks,” <i>Communications of the ACM</i>, vol. 13, no. 6, pp. 377–387, 1970.</li>
+  <li>R. T. Fielding, “Architectural styles and the design of network-based software architectures,” Ph.D. dissertation, Univ. of California, Irvine, 2000.</li>
+  <li>M. Jones, J. Bradley and N. Sakimura, “JSON Web Token (JWT),” RFC 7519, IETF, May 2015.</li>
+  <li>N. Provos and D. Mazières, “A future-adaptable password scheme,” in <i>Proc. USENIX Annual Technical Conference</i>, 1999.</li>
+  <li>OWASP Foundation, “OWASP Top 10:2021.” [Online]. Available: https://owasp.org/Top10/</li>
+  <li>Vercel, “Next.js Documentation.” [Online]. Available: https://nextjs.org/docs</li>
+  <li>Meta Platforms, “React Documentation.” [Online]. Available: https://react.dev</li>
+  <li>“Knex.js: SQL query builder.” [Online]. Available: https://knexjs.org</li>
+  <li>“Zod: TypeScript-first schema validation.” [Online]. Available: https://zod.dev</li>
+  <li>“jose: JWA, JWS, JWE, JWT, JWK, JWKS for Node.js, Browser and other runtimes.” [Online]. Available: https://github.com/panva/jose</li>
+  <li>MariaDB Foundation, “MariaDB Server Documentation.” [Online]. Available: https://mariadb.com/kb/en/documentation/</li>
+  <li>“Bootstrap 5 Documentation.” [Online]. Available: https://getbootstrap.com/docs/5.3/</li>
+  <li>“Recharts.” [Online]. Available: https://recharts.org</li>
+  <li>“ExcelJS.” [Online]. Available: https://github.com/exceljs/exceljs</li>
+  <li>“Vitest” and “Playwright.” [Online]. Available: https://vitest.dev and https://playwright.dev</li>
+  <li>{{STUDENT_NAME}}, “SwarnaTrack,” source code repository. [Online]. Available: {{REPO_URL}}</li>
+</ol>
+</section>
+
+</div>
+</body>
+</html>

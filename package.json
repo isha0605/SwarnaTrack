@@ -12,7 +12,8 @@
     "seed": "knex seed:run --knexfile knexfile.js",
     "db:reset": "knex migrate:rollback --all --knexfile knexfile.js && knex migrate:latest --knexfile knexfile.js && knex seed:run --knexfile knexfile.js",
     "test": "vitest run",
-    "test:api": "node tests/integration/run.mjs"
+    "test:api": "node tests/integration/run.mjs",
+    "report": "node docs/report/build.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -33,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "mermaid": "^11.17.2",
     "vitest": "^5.1.2"
   },
   "type": "module"
