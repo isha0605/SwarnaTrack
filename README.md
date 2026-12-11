@@ -419,7 +419,7 @@ Latest run — **unit: 40/40 passed · integration: 20/20 passed**:
 - No secrets are committed. `.env` is git-ignored; copy `.env.example`.
 
 ## Project report
-The OJT-style project report, with screenshots, is in [`docs/report/SwarnaTrack_Project_Report.pdf`](docs/report/SwarnaTrack_Project_Report.pdf) (10 front-matter pages + 39 pages, 7 chapters).
+The OJT-style project report, with screenshots, is in [`docs/report/SwarnaTrack_Project_Report.pdf`](docs/report/SwarnaTrack_Project_Report.pdf) (34 pages: 8 front-matter pages + 26 pages in 7 chapters).
 
 - Source: `docs/report/report.html` + `report.css`; Mermaid figures are rendered at build time.
 - Your name, SAP ID, mentor, college and university are placeholders in `docs/report/details.json`. Edit that file, then rebuild:

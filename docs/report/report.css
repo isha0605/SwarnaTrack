@@ -85,3 +85,15 @@ ol.refs li { margin-bottom: 6pt; text-align: left; word-break: break-word; }
 figure.fig-full pre.mermaid svg { max-height: 215mm; }
 figure.fig-mid pre.mermaid svg { max-height: 105mm; }
 .fig-note { font-size: 10pt; text-align: center; margin: 3pt 0 0; }
+
+/* ---- compact layout (target ≈ 35 pages) ---- */
+body { line-height: 1.4; }
+figure { margin: 6pt 0 10pt; }
+figure img { max-height: 92mm; }
+figure img.shot-tall { max-height: 150mm; }
+figure.fig-full pre.mermaid svg { max-height: 175mm; }
+figure.fig-mid pre.mermaid svg { max-height: 80mm; }
+.toc table.toc-table td { padding: 1pt 4pt; font-size: 11pt; }
+.toc-table tr.toc-chap td { padding-top: 4pt; }
+.lot-title { margin-top: 22pt !important; }
+figure.fig-mid pre.mermaid svg { max-height: 125mm; }

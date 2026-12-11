@@ -109,10 +109,7 @@
     <thead><tr><th class="c-no">Fig. No.</th><th>Figure Caption</th><th class="c-pg">Page No.</th></tr></thead>
     <tbody id="lof-body"></tbody>
   </table>
-</section>
-
-<section class="fm">
-  <h1 class="fm-title">List of Tables</h1>
+  <h1 class="fm-title lot-title">List of Tables</h1>
   <table class="toc-table">
     <thead><tr><th class="c-no">Table No.</th><th>Table Title</th><th class="c-pg">Page No.</th></tr></thead>
     <tbody id="lot-body"></tbody>
@@ -601,71 +598,44 @@ rule: 210 days of gold rates, 12 customers, 4 bullion lots, 64 ornaments, 3 kari
 </tbody></table>
 </div>
 
-<h2 data-toc="4.2">4.2 Login, Dashboard and Gold Rates</h2>
-<p>A shop logs in with its e-mail and password (Figure 4.1). The password is checked against its
-bcrypt hash; when the e-mail does not exist, a dummy hash is still compared, so the response time does
-not reveal which e-mails are registered. On success the server sets a signed session cookie that lasts
-eight hours.</p>
-<figure><img src="../screenshots/01-login.png" class="shot-sm"><figcaption>Figure 4.1: Login page</figcaption></figure>
+<h2 data-toc="4.2">4.2 Dashboard and Gold Rates</h2>
+<p>The dashboard (Figure 4.1) shows the value of stock at today’s rate, the day’s sales, receivables
+from customers, payables to suppliers, fine gold out with karigars, girvi principal and interest, and
+pieces out on memo, with a sales chart, stock by purity and alerts (rates not entered, overdue memos,
+girvi interest unpaid for more than 30 days). Rates are entered once a day per purity (Figure 4.2);
+pricing always uses the latest rate on or before the transaction date. Login checks the bcrypt hash
+(a dummy hash is compared for unknown e-mails, so timing does not reveal registered accounts) and sets
+a signed session cookie valid for eight hours.</p>
+<figure><img src="../screenshots/02-dashboard.png"><figcaption>Figure 4.1: Dashboard</figcaption></figure>
+<figure><img src="../screenshots/03-gold-rates.png"><figcaption>Figure 4.2: Gold rates page with history</figcaption></figure>
 
-<p>The dashboard (Figure 4.2) shows the value of stock at today’s rate, the day’s sales, the amount
-receivable from customers and payable to suppliers, the fine gold out with karigars, girvi principal and
-accrued interest, and the pieces out on memo. It also has a chart of recent sales, stock by purity, a
-stock register summary, and alerts: today’s rates not yet entered, memos past their due date, and girvi
-loans with interest unpaid for more than 30 days.</p>
-<figure><img src="../screenshots/02-dashboard.png"><figcaption>Figure 4.2: Dashboard</figcaption></figure>
-
-<p>Rates are entered once a day for each purity (Figure 4.3). Pricing always uses the latest rate on
-or before the date of the transaction, so a sale on a day with no new rate still has a price, and a
-back-dated sale uses the rate of its own date.</p>
-<figure><img src="../screenshots/03-gold-rates.png"><figcaption>Figure 4.3: Gold rates page with history</figcaption></figure>
-
-<h2 data-toc="4.3">4.3 Ornament Inventory and Matrix</h2>
-<p>The inventory opens as a matrix of purity against category (Figure 4.4). Each cell shows the
-number of pieces in stock and their net weight. Opening a cell lists the pieces behind it with their
-live price (Figure 4.5). The live price of an ornament is computed by a pure function:</p>
+<h2 data-toc="4.3">4.3 Ornament Inventory and Bullion</h2>
+<p>The inventory opens as a matrix of purity against category (Figure 4.3); each cell shows pieces and
+net weight, and opening it lists the pieces with live prices (Figure 4.4):</p>
 <p class="formula">price = net weight × rate(purity, date) + making charge + stone value</p>
-<p>where the making charge is either per gram of net weight, a percentage of the gold value, or a fixed
-amount. Figure 4.6 shows the form for a new ornament; the net weight is computed from the gross and
-stone weights, and the HUID is checked for format and uniqueness.</p>
-<figure><img src="../screenshots/04-inventory-matrix.png"><figcaption>Figure 4.4: Inventory matrix by purity and category</figcaption></figure>
-<figure><img src="../screenshots/05-inventory-drilldown.png"><figcaption>Figure 4.5: Pieces behind one cell of the matrix, with live prices</figcaption></figure>
-<figure><img src="../screenshots/07-ornament-form.png"><figcaption>Figure 4.6: Form to add an ornament</figcaption></figure>
+<p>The making charge is per gram, a percentage of gold value, or fixed. The HUID is checked for format
+and uniqueness within the shop. Raw gold is kept as bullion lots (Figure 4.5). Selling by the gram or
+issuing to a karigar uses a guarded update (<code>remaining_wt = remaining_wt − w</code> only where
+<code>remaining_wt ≥ w</code>) backed by a CHECK constraint, so a lot cannot be oversold even by two users
+at once. Supplier payments mark a lot paid, partial or unpaid, and overpayment is refused.</p>
+<figure><img src="../screenshots/04-inventory-matrix.png"><figcaption>Figure 4.3: Inventory matrix by purity and category</figcaption></figure>
+<figure><img src="../screenshots/05-inventory-drilldown.png"><figcaption>Figure 4.4: Pieces behind one cell of the matrix, with live prices</figcaption></figure>
+<figure><img src="../screenshots/08-bullion-lots.png"><figcaption>Figure 4.5: Bullion lots with remaining weight and payment status</figcaption></figure>
 
-<h2 data-toc="4.4">4.4 Bullion Lots and Supplier Payments</h2>
-<p>Raw gold is recorded as a lot with its purity, total weight and cost per gram (Figure 4.7). The
-remaining weight goes down when gold is sold by the gram or issued to a karigar. The deduction is a
-guarded update (<code>remaining_wt = remaining_wt − w</code> only where
-<code>remaining_wt ≥ w</code>), and a CHECK constraint stops the weight from ever going below zero, so a
-lot cannot be oversold even by two users at once. Payments to the supplier are recorded against the
-lot (Figure 4.8); the lot shows as paid, partial or unpaid, and a payment larger than the balance is
-refused.</p>
-<figure><img src="../screenshots/08-bullion-lots.png"><figcaption>Figure 4.7: Bullion lots with remaining weight and payment status</figcaption></figure>
-<figure><img src="../screenshots/09-supplier-payment-modal.png"><figcaption>Figure 4.8: Recording a payment to the supplier of a lot</figcaption></figure>
+<h2 data-toc="4.4">4.4 Customers and Approval Memos</h2>
+<p>A customer record holds name, phone, address, state, GSTIN and PAN, and only the last four digits of
+an Aadhaar number. The customer’s state decides whether a sale is intra-state or inter-state. A memo
+gives pieces to a customer on approval with a due date; the pieces become <i>on memo</i> and cannot be
+put on another memo or sold to anyone else. Each line can be returned or converted into a sale
+(Figure 4.6), and the memo closes itself when every line is settled.</p>
+<figure><img src="../screenshots/12-memo-detail.png"><figcaption>Figure 4.6: Memo detail with return and convert actions</figcaption></figure>
 
-<h2 data-toc="4.5">4.5 Customers and Approval Memos</h2>
-<p>A customer record holds name, phone, address, state, GSTIN and PAN (Figure 4.9). For identity,
-only the last four digits of an Aadhaar number are stored; the form and the API refuse anything else.
-The customer’s state decides whether a sale is intra-state or inter-state.</p>
-<figure><img src="../screenshots/10-customers.png"><figcaption>Figure 4.9: Customers page</figcaption></figure>
-<p>A memo gives one or more pieces to a customer on approval with a due date (Figure 4.10). The
-pieces change to <i>on memo</i>, and the system refuses to put them on another memo or to sell them to
-anyone else. From the memo page (Figure 4.11) each line can be returned to stock or converted into a
-sale; the POS screen then opens with the customer and pieces already filled in. When every line is
-settled, the memo closes itself.</p>
-<figure><img src="../screenshots/11-memos.png"><figcaption>Figure 4.10: Memos page</figcaption></figure>
-<figure><img src="../screenshots/12-memo-detail.png"><figcaption>Figure 4.11: Memo detail with return and convert actions</figcaption></figure>
-
-<h2 data-toc="4.6">4.6 Sales, Old Gold and Tax Invoice</h2>
-<p>The POS screen (Figure 4.12) lets the user search ornaments by tag or HUID, add bullion by weight,
-add old gold by gross weight and touch (purity) percentage, choose the payment mode and record an
-advance. Totals are recomputed on every change with the same pure functions the server uses. The
-server recomputes everything again and never trusts prices sent by the browser.</p>
-<figure><img src="../screenshots/13-new-sale-pos.png"><figcaption>Figure 4.12: Point-of-sale screen</figcaption></figure>
-
-<p>Table 4.2 is a worked example computed by the system’s own functions: one 22K ring of 12.450 g
-gross with 0.350 g of stones, a making charge of ₹650 per gram, stones worth ₹1,800, a 22K rate of
-₹12,150 per gram, and 6.200 g of old gold at 84 per cent touch.</p>
+<h2 data-toc="4.5">4.5 Sales, Old Gold and Tax Invoice</h2>
+<p>The POS screen (Figure 4.7) adds ornaments by tag or HUID, bullion by weight and old gold by gross
+weight and touch percentage, and records the payment mode and an advance. The browser shows live totals,
+but the server recomputes everything and never trusts prices it is sent. Table 4.2 is a worked example
+computed by the system’s own functions.</p>
+<figure><img src="../screenshots/13-new-sale-pos.png"><figcaption>Figure 4.7: Point-of-sale screen</figcaption></figure>
 <div class="tbl">
 <div class="tcap">Table 4.2: Worked example of a sale with old-gold exchange</div>
 <table class="data small num">
@@ -683,45 +653,28 @@ gross with 0.350 g of stones, a making charge of ₹650 per gram, stones worth �
 <tr><td><b>Net payable</b></td><td>Rupees Ninety Eight Thousand One Hundred Three Only</td><td><b>98,103.00</b></td></tr>
 </tbody></table>
 </div>
-<p>For a customer in another state the same bill carries IGST of ₹4,700.40 instead of CGST and SGST,
-and the net payable is unchanged. Amounts are always shown in the Indian system (lakh and crore), and
-weights with three decimals.</p>
+<p>For a customer in another state the same bill carries IGST of ₹4,700.40 instead, with the same net
+payable. On saving, the next number for the payment mode and financial year (for example
+<code>SJ/C/12/2026-27</code>) is taken from a counter row locked with <code>SELECT … FOR UPDATE</code>
+inside the sale’s transaction, so simultaneous sales get consecutive numbers and the series restarts on
+1 April. Later instalments are recorded against the sale. The A4 tax invoice (Figure 4.8) shows the
+shop’s GSTIN and BIS licence, HSN 7113/7108, HUID, weights, rate, making, tax split, old gold, round-off
+and the amount in words.</p>
+<figure><img src="../screenshots/16-tax-invoice.png" class="shot-tall"><figcaption>Figure 4.8: Tax invoice with CGST and SGST</figcaption></figure>
 
-<p>When the sale is saved, the server assigns the next number in the series for its payment mode
-and financial year, such as <code>SJ/C/12/2026-27</code>. The counter row is locked with
-<code>SELECT … FOR UPDATE</code> inside the sale’s transaction, so two sales saved at the same moment
-get consecutive numbers, and on 1 April the series restarts at 1 for the new financial year. Sales are
-listed with amounts received and outstanding (Figure 4.13), and further instalments can be recorded
-from the sale page (Figure 4.14).</p>
-<figure><img src="../screenshots/14-sales-list.png"><figcaption>Figure 4.13: Sales list with payment status</figcaption></figure>
-<figure><img src="../screenshots/15-sale-detail.png"><figcaption>Figure 4.14: Sale detail with payments</figcaption></figure>
+<h2 data-toc="4.6">4.6 Karigar Job Work</h2>
+<p>Gold is issued to a karigar from a lot as a job, recording weight, fine weight at the lot’s purity,
+the finished purity, labour rate and wastage allowed. Each receipt creates an ornament in stock with its
+fine weight at the job’s purity; a receipt that would return more fine gold than was issued is refused.
+The karigar ledger (Figure 4.9) shows a running fine-gold balance (issued − received − wastage) and a
+labour bill with 5 per cent GST.</p>
+<figure><img src="../screenshots/19-karigar-ledger.png"><figcaption>Figure 4.9: Karigar ledger with running fine-gold balance</figcaption></figure>
 
-<p>The tax invoice (Figure 4.15) is an A4 page that prints from the browser. It shows the shop’s
-GSTIN and BIS licence, the customer’s details and state, each line with its HSN code (7113 for
-jewellery, 7108 for bullion), HUID, purity, weights, rate and making charge, the tax split, old gold,
-round-off and the amount in words. Figure 4.16 shows an inter-state invoice with IGST.</p>
-<figure><img src="../screenshots/16-tax-invoice.png" class="shot-tall"><figcaption>Figure 4.15: Tax invoice with CGST and SGST</figcaption></figure>
-<figure><img src="../screenshots/17-tax-invoice-igst.png" class="shot-tall"><figcaption>Figure 4.16: Inter-state tax invoice with IGST</figcaption></figure>
-
-<h2 data-toc="4.7">4.7 Karigar Job Work</h2>
-<p>Gold is issued to a karigar from a bullion lot as a job (Figure 4.17). The job records the weight
-issued, its fine weight at the lot’s purity, the purity the finished pieces will have, the labour rate
-per gram and the wastage allowed. When pieces come back, each receipt creates an ornament in stock,
-with its fine weight at the job’s purity and the wastage allowed on it (Figure 4.19). The system
-refuses a receipt that would make the fine gold received greater than the fine gold issued.</p>
-<p>The karigar’s page (Figure 4.18) is a running ledger in fine gold with the balance after each entry,
-and a labour bill with GST at 5 per cent on the labour amount.</p>
-<figure><img src="../screenshots/18-karigars.png"><figcaption>Figure 4.17: Karigars with fine-gold balances</figcaption></figure>
-<figure><img src="../screenshots/19-karigar-ledger.png"><figcaption>Figure 4.18: Karigar ledger with running fine-gold balance</figcaption></figure>
-<figure><img src="../screenshots/20-karigar-job.png"><figcaption>Figure 4.19: A karigar job with receipts</figcaption></figure>
-
-<h2 data-toc="4.8">4.8 Girvi Loans</h2>
-<p>A girvi loan is opened by listing the pledged pieces (Figure 4.21). Each is valued at the day’s rate
-for its purity, and the system shows the largest principal allowed, the valuation times the LTV cap; a
-higher principal is refused. Interest is simple interest on the outstanding principal, charged for each
-day at the monthly rate divided by 30. A payment first settles interest and then reduces principal.
-A loan is marked <i>interest overdue</i> when interest has not been fully paid for more than 30 days,
-and it is released when the full outstanding amount is paid (Figure 4.22).</p>
+<h2 data-toc="4.7">4.7 Girvi Loans</h2>
+<p>Pledged pieces are valued at the day’s rate and a principal above the LTV cap is refused
+(Figure 4.10). Interest is simple interest on outstanding principal, per day at the monthly rate ÷ 30;
+payments settle interest first, a loan is <i>interest overdue</i> after 30 unpaid days, and it is
+released when fully paid (Figure 4.11). Table 4.3 is a worked example.</p>
 <div class="tbl">
 <div class="tcap">Table 4.3: Worked example of girvi interest</div>
 <table class="data small num">
@@ -734,19 +687,16 @@ and it is released when the full outstanding amount is paid (Figure 4.22).</p>
 <tr><td><b>Total outstanding</b></td><td>principal 99,250 + interest 4,317.38 (overdue: 87 &gt; 30 days)</td><td><b>1,03,567.38</b></td></tr>
 </tbody></table>
 </div>
-<figure><img src="../screenshots/21-girvi-loans.png"><figcaption>Figure 4.20: Girvi loans with outstanding interest and status</figcaption></figure>
-<figure><img src="../screenshots/22-girvi-new.png"><figcaption>Figure 4.21: New girvi loan with valuation and LTV limit</figcaption></figure>
-<figure><img src="../screenshots/23-girvi-detail.png"><figcaption>Figure 4.22: Girvi loan detail with payment allocation</figcaption></figure>
+<figure><img src="../screenshots/22-girvi-new.png"><figcaption>Figure 4.10: New girvi loan with valuation and LTV limit</figcaption></figure>
+<figure><img src="../screenshots/23-girvi-detail.png"><figcaption>Figure 4.11: Girvi loan detail with payment allocation</figcaption></figure>
 
-<h2 data-toc="4.9">4.9 Reports and Mobile Layout</h2>
-<p>The reports page (Figure 4.23) downloads Excel files for a chosen date range: a sales register with
-the tax split of each invoice, a stock register of ornaments and bullion lots with weights and live values, and a karigar
-ledger. The default range starts at the beginning of the current financial year. The interface is
-responsive; on a phone the sidebar becomes a menu (Figure 4.24).</p>
-<figure><img src="../screenshots/24-reports.png"><figcaption>Figure 4.23: Reports page</figcaption></figure>
-<figure><img src="../screenshots/25-mobile-dashboard.png" class="shot-phone"><figcaption>Figure 4.24: Dashboard on a phone screen</figcaption></figure>
+<h2 data-toc="4.8">4.8 Reports</h2>
+<p>The reports page downloads Excel files for a date range (default: from the start of the financial
+year): a sales register with the tax split of each invoice, a stock register of ornaments and lots with
+live values, and a karigar ledger. The interface is responsive, and on a phone the sidebar becomes a
+menu. Screenshots of every other screen are in the project repository.</p>
 
-<h2 data-toc="4.10">4.10 Security and Data Isolation</h2>
+<h2 data-toc="4.9">4.9 Security and Data Isolation</h2>
 <ul>
   <li><b>Session tokens are verified, not decoded.</b> <code>middleware.js</code> calls
   <code>jwtVerify</code> from <i>jose</i>, which checks the HS256 signature, issuer, audience and expiry.
@@ -761,7 +711,7 @@ responsive; on a phone the sidebar becomes a menu (Figure 4.24).</p>
   <code>.env.example</code> documents every variable.</li>
 </ul>
 
-<h2 data-toc="4.11">4.11 Results</h2>
+<h2 data-toc="4.10">4.10 Results</h2>
 <p>All the modules listed in Table 4.1 work end to end on the demo data. The production build
 (<code>next build</code>) succeeds, every screen in this chapter was captured from the running
 application without browser console errors, and the worked examples in Tables 4.2 and 4.3 match the
