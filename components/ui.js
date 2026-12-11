@@ -17,7 +17,7 @@ export function PageHeader({ title, subtitle, icon: Icon, children }) {
           {subtitle && <div className="text-muted small">{subtitle}</div>}
         </div>
       </div>
-      <div className="d-flex flex-wrap gap-2">{children}</div>
+      <div className="d-flex flex-wrap align-items-center gap-2">{children}</div>
     </div>
   );
 }
