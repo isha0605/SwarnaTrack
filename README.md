@@ -419,4 +419,13 @@ Latest run — **unit: 40/40 passed · integration: 20/20 passed**:
 - No secrets are committed. `.env` is git-ignored; copy `.env.example`.
 
 ## Project report
-The OJT-style project report, with screenshots, is in [`docs/report/SwarnaTrack_Project_Report.pdf`](docs/report/SwarnaTrack_Project_Report.pdf). Its HTML source is next to it.
+The OJT-style project report, with screenshots, is in [`docs/report/SwarnaTrack_Project_Report.pdf`](docs/report/SwarnaTrack_Project_Report.pdf) (10 front-matter pages + 39 pages, 7 chapters).
+
+- Source: `docs/report/report.html` + `report.css`; Mermaid figures are rendered at build time.
+- Your name, SAP ID, mentor, college and university are placeholders in `docs/report/details.json`. Edit that file, then rebuild:
+
+```bash
+npm run report
+```
+
+The build prints the body with Playwright/Chromium, finds the page of every heading and caption with `pypdf` (`pip install pypdf`), fills in the Table of Contents and the lists of figures and tables, and merges the roman-numbered front matter. The integration-test table in Chapter 5 is read from `tests/integration/results.md`, so re-run `npm run test:api` first if you change the code.
