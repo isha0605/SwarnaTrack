@@ -155,7 +155,7 @@ sequenceDiagram
   S->>S: refuse sold / on-memo / oversold / missing rate → throw (ROLLBACK, 0 rows)
   S->>S: price lines, GST split, old gold, round-off (pure functions)
   S->>D: lock doc_counters row FOR UPDATE → next seq for (mode, FY)
-  S->>D: INSERT sale, items, old gold, payment; UPDATE stock
+  S->>D: INSERT sale, items, old gold, payment, then UPDATE stock
   S->>D: COMMIT
   A-->>C: 201 { invoice_no: "SJ/C/12/2026-27", totals }
 ```
@@ -188,25 +188,172 @@ erDiagram
   girvi_loans ||--o{ girvi_items : secures
   girvi_loans ||--o{ girvi_payments : repaid
 
-  users { int id PK; string email UK; string password_hash; string shop_name }
-  gold_rates { int id PK; int user_id FK; date rate_date; enum purity; decimal rate_per_gram }
-  customers { int id PK; int user_id FK; string name; string phone; string state; string gstin; string pan; char aadhaar_last4 }
-  ornaments { int id PK; int user_id FK; string tag_no; char huid; enum purity; decimal gross_wt; decimal stone_wt; decimal net_wt; enum making_type; decimal making_value; decimal stone_value; enum status; enum source }
-  bullion_lots { int id PK; int user_id FK; string lot_no; enum purity; decimal total_wt; decimal remaining_wt; decimal cost_per_gram; decimal paid_amount; enum payment_status }
-  supplier_payments { int id PK; int lot_id FK; decimal amount; date paid_on }
-  memos { int id PK; int user_id FK; string memo_no; int customer_id FK; date due_date; enum status }
-  memo_items { int id PK; int memo_id FK; int ornament_id FK; enum status; int sale_id FK }
-  sales { int id PK; int user_id FK; enum payment_mode; string fy; int invoice_seq; string invoice_no; decimal taxable_value; decimal cgst; decimal sgst; decimal igst; decimal old_gold_value; decimal round_off; decimal net_payable; enum payment_status }
-  sale_items { int id PK; int sale_id FK; enum item_type; string hsn; char huid; decimal net_wt; decimal rate; decimal making_charge; decimal line_total }
-  sale_old_gold { int id PK; int sale_id FK; decimal gross_wt; decimal touch_pct; decimal fine_wt; decimal rate; decimal value }
-  sale_payments { int id PK; int sale_id FK; decimal amount; date paid_on }
-  doc_counters { int user_id PK; string doc_type PK; string fy PK; int last_seq }
-  karigars { int id PK; int user_id FK; string name }
-  karigar_jobs { int id PK; int karigar_id FK; int lot_id FK; string job_no; decimal issued_wt; decimal fine_issued; decimal labour_rate; decimal wastage_pct }
-  karigar_receipts { int id PK; int job_id FK; int ornament_id FK; decimal net_wt; decimal fine_wt; decimal wastage_fine; decimal labour_amount }
-  girvi_loans { int id PK; int customer_id FK; date start_date; decimal principal; decimal interest_rate_pm; decimal valuation; enum status }
-  girvi_items { int id PK; int loan_id FK; enum purity; decimal net_wt; decimal value }
-  girvi_payments { int id PK; int loan_id FK; date paid_on; decimal amount; decimal interest_component; decimal principal_component }
+  users {
+    int id PK
+    string email UK
+    string password_hash
+    string shop_name
+  }
+  gold_rates {
+    int id PK
+    int user_id FK
+    date rate_date
+    enum purity
+    decimal rate_per_gram
+  }
+  customers {
+    int id PK
+    int user_id FK
+    string name
+    string phone
+    string state
+    string gstin
+    string pan
+    char aadhaar_last4
+  }
+  ornaments {
+    int id PK
+    int user_id FK
+    string tag_no
+    char huid
+    enum purity
+    decimal gross_wt
+    decimal stone_wt
+    decimal net_wt
+    enum making_type
+    decimal making_value
+    decimal stone_value
+    enum status
+    enum source
+  }
+  bullion_lots {
+    int id PK
+    int user_id FK
+    string lot_no
+    enum purity
+    decimal total_wt
+    decimal remaining_wt
+    decimal cost_per_gram
+    decimal paid_amount
+    enum payment_status
+  }
+  supplier_payments {
+    int id PK
+    int lot_id FK
+    decimal amount
+    date paid_on
+  }
+  memos {
+    int id PK
+    int user_id FK
+    string memo_no
+    int customer_id FK
+    date due_date
+    enum status
+  }
+  memo_items {
+    int id PK
+    int memo_id FK
+    int ornament_id FK
+    enum status
+    int sale_id FK
+  }
+  sales {
+    int id PK
+    int user_id FK
+    enum payment_mode
+    string fy
+    int invoice_seq
+    string invoice_no
+    decimal taxable_value
+    decimal cgst
+    decimal sgst
+    decimal igst
+    decimal old_gold_value
+    decimal round_off
+    decimal net_payable
+    enum payment_status
+  }
+  sale_items {
+    int id PK
+    int sale_id FK
+    enum item_type
+    string hsn
+    char huid
+    decimal net_wt
+    decimal rate
+    decimal making_charge
+    decimal line_total
+  }
+  sale_old_gold {
+    int id PK
+    int sale_id FK
+    decimal gross_wt
+    decimal touch_pct
+    decimal fine_wt
+    decimal rate
+    decimal value
+  }
+  sale_payments {
+    int id PK
+    int sale_id FK
+    decimal amount
+    date paid_on
+  }
+  doc_counters {
+    int user_id PK
+    string doc_type PK
+    string fy PK
+    int last_seq
+  }
+  karigars {
+    int id PK
+    int user_id FK
+    string name
+  }
+  karigar_jobs {
+    int id PK
+    int karigar_id FK
+    int lot_id FK
+    string job_no
+    decimal issued_wt
+    decimal fine_issued
+    decimal labour_rate
+    decimal wastage_pct
+  }
+  karigar_receipts {
+    int id PK
+    int job_id FK
+    int ornament_id FK
+    decimal net_wt
+    decimal fine_wt
+    decimal wastage_fine
+    decimal labour_amount
+  }
+  girvi_loans {
+    int id PK
+    int customer_id FK
+    date start_date
+    decimal principal
+    decimal interest_rate_pm
+    decimal valuation
+    enum status
+  }
+  girvi_items {
+    int id PK
+    int loan_id FK
+    enum purity
+    decimal net_wt
+    decimal value
+  }
+  girvi_payments {
+    int id PK
+    int loan_id FK
+    date paid_on
+    decimal amount
+    decimal interest_component
+    decimal principal_component
+  }
 ```
 
 Key constraints: `UNIQUE(user_id, rate_date, purity)`, `UNIQUE(user_id, tag_no)`, `UNIQUE(user_id, huid)`, `UNIQUE(user_id, lot_no)`, `UNIQUE(user_id, payment_mode, fy, invoice_seq)`, `CHECK(remaining_wt >= 0 AND remaining_wt <= total_wt)`, `CHECK(net_wt = gross_wt - stone_wt)`.
